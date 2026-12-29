@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Owner Dashboard — Portfolio Manager</title>
+  <link rel="icon" type="image/png" href="/static/img/profile-default.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body>
+  <!-- Auth Gate -->
+  <section class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="/static/img/profile-default.png" alt="Portfolio emblem" class="auth-logo" />
+        <div>
+          <span class="auth-kicker">Private Owner Portal</span>
+          <h1 id="auth-heading">Sign In</h1>
+        </div>
+      </div>
+
+      <p class="auth-desc" id="auth-description">
+        Authenticate to manage your profile, photograph, education timeline, skills, projects, certifications, and resume.
+      </p>
+
+      <div class="alert alert-error" id="auth-error" hidden></div>
+
+      <!-- One-Time Setup Form -->
+      <form id="setup-form" hidden autocomplete="off">
+        <div class="field">
+          <label for="setup-username">Create Owner Username</label>
+          <input id="setup-username" type="text" required minlength="3" maxlength="64" placeholder="e.g. joshna" />
+        </div>
+        <div class="field">
+          <label for="setup-password">Create Strong Password</label>
+          <input id="setup-password" type="password" required minlength="8" placeholder="Minimum 8 characters" />
+        </div>
+        <div class="field">
+          <label for="setup-confirm">Confirm Password</label>
+          <input id="setup-confirm" type="password" required minlength="8" placeholder="Re-enter password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="setup-submit">Initialize Owner Dashboard</button>
+      </form>
+
+      <!-- Login Form -->
+      <form id="login-form" hidden autocomplete="on">
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" type="text" required autocomplete="username" placeholder="Owner username" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-submit">Sign In</button>
+      </form>
+
+      <a href="/" class="auth-back">← Back to public portfolio</a>
+    </div>
+  </section>
+
+  <!-- Authenticated Dashboard -->
+  <div class="admin-shell" id="admin-shell" hidden>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img id="sidebar-avatar" src="/static/img/profile-default.png" alt="Owner avatar" class="sidebar-avatar" />
+        <div class="sidebar-identity">
+          <strong id="sidebar-name">Kolagani Joshna</strong>
+          <span id="sidebar-user">Owner</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard sections">
+        <button type="button" class="nav-item active" data-tab="overview">Overview</button>
+        <button type="button" class="nav-item" data-tab="profile">Profile &amp; Privacy</button>
+        <button type="button" class="nav-item" data-tab="photo">Profile Photo</button>
+        <button type="button" class="nav-item" data-tab="education">Education</button>
+        <button type="button" class="nav-item" data-tab="skills">Technical Skills</button>
+        <button type="button" class="nav-item" data-tab="projects">Projects</button>
+        <button type="button" class="nav-item" data-tab="certifications">Certifications</button>
+        <button type="button" class="nav-item" data-tab="resume">Resume</button>
+        <button type="button" class="nav-item" data-tab="security">Account &amp; Security</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm btn-block">View Public Site ↗</a>
+        <button type="button" class="btn btn-ghost btn-sm btn-block" id="logout-btn">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <!-- Top Mobile Bar -->
+      <div class="mobile-admin-bar">
+        <strong>Portfolio Admin</strong>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">View Site ↗</a>
+      </div>
+
+      <!-- Tab: Overview -->
+      <section class="panel active" id="tab-overview">
+        <div class="panel-header">
+          <div>
+            <h2>Dashboard Overview</h2>
+            <p class="muted">Changes save directly to your persistent SQLite database and file storage.</p>
+          </div>
+          <a href="/api/admin/export" class="btn btn-outline btn-sm">Export Backup JSON</a>
+        </div>
+
+        <div class="stats-grid" id="overview-stats"></div>
+
+        <div class="card">
+          <h3>Quick Actions</h3>
+          <div class="quick-actions">
+            <button type="button" class="btn btn-primary btn-sm" data-goto="photo">Update Profile Photo</button>
+            <button type="button" class="btn btn-outline btn-sm" data-goto="projects">Manage Projects</button>
+            <button type="button" class="btn btn-outline btn-sm" data-goto="certifications">Upload Certification</button>
+            <button type="button" class="btn btn-outline btn-sm" data-goto="skills">Add Technical Skills</button>
+            <button type="button" class="btn btn-outline btn-sm" data-goto="resume">Upload Resume</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Profile & Privacy -->
+      <section class="panel" id="tab-profile">
+        <div class="panel-header">
+          <div>
+            <h2>Profile &amp; Privacy</h2>
+            <p class="muted">Updates your hero, about section, Gmail compose recipient, links, and mobile number visibility.</p>
+          </div>
+        </div>
+
+        <form id="profile-form" class="card form-grid">
+          <div class="field">
+            <label for="prof-full-name">Full Name *</label>
+            <input id="prof-full-name" type="text" required maxlength="120" />
+          </div>
+          <div class="field">
+            <label for="prof-title">Professional Title</label>
+            <input id="prof-title" type="text" maxlength="160" />
+          </div>
+          <div class="field">
+            <label for="prof-location">Location</label>
+            <input id="prof-location" type="text" maxlength="160" />
+          </div>
+          <div class="field">
+            <label for="prof-interest">Career Interest</label>
+            <input id="prof-interest" type="text" maxlength="120" />
+          </div>
+          <div class="field">
+            <label for="prof-email">Email Address (used for Gmail compose) *</label>
+            <input id="prof-email" type="email" required maxlength="160" />
+          </div>
+          <div class="field">
+            <label for="prof-github">GitHub Profile URL</label>
+            <input id="prof-github" type="url" placeholder="https://github.com/..." maxlength="300" />
+          </div>
+          <div class="field field-full">
+            <label for="prof-linkedin">LinkedIn Profile URL</label>
+            <input id="prof-linkedin" type="url" placeholder="https://lnkd.in/..." maxlength="300" />
+          </div>
+          <div class="field field-full">
+            <label for="prof-introduction">Professional Introduction</label>
+            <textarea id="prof-introduction" rows="5" maxlength="2000"></textarea>
+          </div>
+
+          <div class="privacy-box field-full">
+            <div class="privacy-header">
+              <div>
+                <strong>Mobile Number (Private by Default)</strong>
+                <p class="muted small">Hidden from public visitors and public API responses unless explicitly enabled below.</p>
+              </div>
+              <span class="status-pill" id="mobile-status-pill">Private</span>
+            </div>
+            <div class="form-grid inner-grid">
+              <div class="field">
+                <label for="prof-mobile">Mobile Number (optional)</label>
+                <input id="prof-mobile" type="tel" maxlength="40" placeholder="Keep blank or store privately" />
+              </div>
+              <label class="toggle-row" for="prof-show-mobile">
+                <input id="prof-show-mobile" type="checkbox" />
+                <span>Show mobile number publicly on portfolio</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-full form-actions">
+            <button type="submit" class="btn btn-primary" id="profile-save-btn">Save Profile Changes</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tab: Profile Photo Manager with Crop & Adjust -->
+      <section class="panel" id="tab-photo">
+        <div class="panel-header">
+          <div>
+            <h2>Profile Photograph Manager</h2>
+            <p class="muted">Upload, preview, crop, rotate, and adjust your photo. Saved persistently on the server and updated across the entire website.</p>
+          </div>
+        </div>
+
+        <div class="photo-layout">
+          <div class="card photo-editor-card">
+            <div class="dropzone" id="photo-dropzone">
+              <input type="file" id="photo-file-input" accept="image/png,image/jpeg,image/webp" hidden />
+              <div id="photo-empty-hint" class="dropzone-hint">
+                <p><strong>Click to upload</strong> or drag &amp; drop a PNG, JPG, or WebP photo (max 8 MB).</p>
+                <button type="button" class="btn btn-primary btn-sm" id="photo-upload-trigger">Upload New Photo</button>
+              </div>
+
+              <div id="cropper-stage" class="cropper-stage" hidden>
+                <div class="canvas-wrap">
+                  <canvas id="crop-canvas" width="320" height="320" aria-label="Interactive photo crop editor"></canvas>
+                  <div class="crop-guide" aria-hidden="true"></div>
+                </div>
+                <p class="muted small crop-tip">Drag the image to reposition · Use slider to zoom</p>
+
+                <div class="crop-controls">
+                  <label class="slider-control">
+                    <span>Zoom</span>
+                    <input type="range" id="crop-zoom" min="1" max="3" step="0.02" value="1" />
+                    <span class="mono small" id="crop-zoom-val">1.00×</span>
+                  </label>
+                  <div class="crop-btn-row">
+                    <button type="button" class="btn btn-outline btn-sm" id="crop-rotate-left" title="Rotate left 90°">↺ Rotate Left</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="crop-rotate-right" title="Rotate right 90°">↻ Rotate Right</button>
+                    <button type="button" class="btn btn-outline btn-sm" id="crop-reset-pos">Center</button>
+                  </div>
+                </div>
+
+                <div class="crop-save-row">
+                  <button type="button" class="btn btn-primary" id="photo-save-btn">Save Changes</button>
+                  <button type="button" class="btn btn-outline" id="photo-cancel-btn">Cancel Changes</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card photo-preview-card">
+            <h3>Live Website Preview</h3>
+            <p class="muted small">Shows how your current saved photograph (or pending edit) appears across the site.</p>
+
+            <div class="preview-showcase">
+              <div class="preview-item">
+                <img id="photo-preview-hero" src="/static/img/profile-default.png" alt="Hero preview" class="preview-circle-lg" />
+                <span class="small muted">Hero Portrait</span>
+              </div>
+              <div class="preview-item">
+                <img id="photo-preview-nav" src="/static/img/profile-default.png" alt="Navbar preview" class="preview-circle-sm" />
+                <span class="small muted">Navbar Avatar</span>
+              </div>
+            </div>
+
+            <div class="photo-meta-actions">
+              <button type="button" class="btn btn-secondary btn-sm btn-block" id="photo-replace-btn">Replace Existing Photo</button>
+              <button type="button" class="btn btn-danger-outline btn-sm btn-block" id="photo-reset-default-btn">Reset to Default Photo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Education -->
+      <section class="panel" id="tab-education">
+        <div class="panel-header">
+          <div>
+            <h2>Education Timeline</h2>
+            <p class="muted">Manage academic entries displayed in your public education timeline.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="add-education-btn">+ Add Education</button>
+        </div>
+        <div class="list-stack" id="education-list"></div>
+      </section>
+
+      <!-- Tab: Technical Skills -->
+      <section class="panel" id="tab-skills">
+        <div class="panel-header">
+          <div>
+            <h2>Technical Skills</h2>
+            <p class="muted">Add skill categories and items whenever you are ready. Nothing is invented or required upfront.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="add-skill-btn">+ Add Skill Category</button>
+        </div>
+        <div class="list-stack" id="skills-list"></div>
+      </section>
+
+      <!-- Tab: Projects -->
+      <section class="panel" id="tab-projects">
+        <div class="panel-header">
+          <div>
+            <h2>Projects</h2>
+            <p class="muted">Add, edit, or remove projects along with GitHub repository and live deployment links.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="add-project-btn">+ Add Project</button>
+        </div>
+        <div class="list-stack" id="projects-list"></div>
+      </section>
+
+      <!-- Tab: Certifications -->
+      <section class="panel" id="tab-certifications">
+        <div class="panel-header">
+          <div>
+            <h2>Certifications</h2>
+            <p class="muted">Add credentials and attach certificate PDF or image files (PNG, JPG, WebP, PDF).</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="add-cert-btn">+ Add Certification</button>
+        </div>
+        <div class="list-stack" id="certs-list"></div>
+      </section>
+
+      <!-- Tab: Resume -->
+      <section class="panel" id="tab-resume">
+        <div class="panel-header">
+          <div>
+            <h2>Resume Management</h2>
+            <p class="muted">Upload a PDF resume. When uploaded, a Resume button automatically appears on your public portfolio.</p>
+          </div>
+        </div>
+
+        <div class="card resume-card">
+          <div id="resume-current-box" class="resume-current"></div>
+          <div class="resume-upload-controls">
+            <input type="file" id="resume-file-input" accept="application/pdf,.pdf" hidden />
+            <button type="button" class="btn btn-primary" id="resume-upload-btn">Upload PDF Resume</button>
+            <button type="button" class="btn btn-danger-outline" id="resume-delete-btn" hidden>Remove Resume</button>
+          </div>
+          <p class="muted small">PDF format only · Max 12 MB · Stored persistently on server.</p>
+        </div>
+      </section>
+
+      <!-- Tab: Account & Security -->
+      <section class="panel" id="tab-security">
+        <div class="panel-header">
+          <div>
+            <h2>Account &amp; Security</h2>
+            <p class="muted">Update your owner login credentials. Changing password signs out other active sessions.</p>
+          </div>
+        </div>
+
+        <form id="account-form" class="card form-grid max-w-md" autocomplete="off">
+          <div class="field field-full">
+            <label for="acc-current-pw">Current Password *</label>
+            <input id="acc-current-pw" type="password" required />
+          </div>
+          <div class="field field-full">
+            <label for="acc-new-username">New Username (leave unchanged to keep current)</label>
+            <input id="acc-new-username" type="text" minlength="3" maxlength="64" />
+          </div>
+          <div class="field">
+            <label for="acc-new-pw">New Password (optional)</label>
+            <input id="acc-new-pw" type="password" minlength="8" placeholder="Min 8 characters" />
+          </div>
+          <div class="field">
+            <label for="acc-confirm-pw">Confirm New Password</label>
+            <input id="acc-confirm-pw" type="password" minlength="8" />
+          </div>
+          <div class="field-full form-actions">
+            <button type="submit" class="btn btn-primary">Update Credentials</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Generic CRUD Modal -->
+  <div class="modal-backdrop" id="editor-modal" hidden role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="editor-modal-title">Edit Item</h3>
+        <button type="button" class="icon-btn" id="editor-modal-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="editor-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Admin Toast -->
+  <div class="toast" id="admin-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/js/admin.js?v=2" defer></script>
+</body>
+</html>

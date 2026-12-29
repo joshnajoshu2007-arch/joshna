@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: kolagani-joshna-portfolio
+    runtime: python
+    buildCommand: ""
+    startCommand: HOST=0.0.0.0 python server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATA_DIR
+        value: /var/data/portfolio
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: SECURE_COOKIES
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: joshna
+      - key: ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: portfolio-persistent-storage
+      mountPath: /var/data
+      sizeGB: 1
